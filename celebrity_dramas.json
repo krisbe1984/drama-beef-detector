@@ -1,0 +1,104 @@
+{
+  "celebrity_dramas": [
+    {
+      "id": 1,
+      "title": "Taylor vs Scooter — The Masters Heist",
+      "people": ["Taylor Swift", "Scooter Braun"],
+      "keywords": ["ownership", "money", "betrayal", "rerecording", "power"],
+      "summary": "Scooter Braun bought Taylor Swift's entire music catalog without her knowledge. Taylor called it her 'worst case scenario' and decided to re-record ALL her albums just to own them again.",
+      "drama_level": 10,
+      "category": "betrayal",
+      "vibe": "Corporate takeover energy"
+    },
+    {
+      "id": 2,
+      "title": "Kanye vs Everyone — The Twitter Rampage",
+      "people": ["Kanye West", "Pete Davidson", "Kim Kardashian"],
+      "keywords": ["obsession", "harassment", "public meltdown", "divorce", "social media"],
+      "summary": "Kanye publicly harassed Kim's new boyfriend Pete Davidson across every social media platform, posted private texts, and called out multiple celebrities in increasingly unhinged posts.",
+      "drama_level": 10,
+      "category": "public meltdown",
+      "vibe": "That one coworker who can't let go after a breakup"
+    },
+    {
+      "id": 3,
+      "title": "Will Smith vs Chris Rock — The Slap Heard Round the World",
+      "people": ["Will Smith", "Chris Rock"],
+      "keywords": ["confrontation", "public fight", "overreaction", "career ending", "live event"],
+      "summary": "Chris Rock made a joke about Jada Pinkett Smith's hair at the Oscars. Will Smith walked on stage and slapped him on live TV in front of millions. Career chaos ensued.",
+      "drama_level": 10,
+      "category": "physical confrontation",
+      "vibe": "When someone takes it WAY too far in a meeting"
+    },
+    {
+      "id": 4,
+      "title": "Nicki vs Cardi — The Fashion Week Brawl",
+      "people": ["Nicki Minaj", "Cardi B"],
+      "keywords": ["rivalry", "physical fight", "shade", "competition", "public scene"],
+      "summary": "Cardi B threw her shoe at Nicki Minaj at a New York Fashion Week party. Cardi left with a visible bump on her head. The beef had been brewing for years.",
+      "drama_level": 9,
+      "category": "rivalry",
+      "vibe": "Two coworkers who've been competing for the same promotion"
+    },
+    {
+      "id": 5,
+      "title": "Meghan & Harry vs The Royal Family",
+      "people": ["Meghan Markle", "Prince Harry", "The Royal Family"],
+      "keywords": ["family drama", "resignation", "racism", "interview", "leaking secrets"],
+      "summary": "Harry and Meghan left the royal family, moved to California, gave a bombshell Oprah interview revealing racism and mental health neglect, and released a Netflix documentary airing ALL the dirty laundry.",
+      "drama_level": 10,
+      "category": "family drama",
+      "vibe": "Quitting a toxic job AND doing an exit interview on national TV"
+    },
+    {
+      "id": 6,
+      "title": "Olivia vs Sabrina — The Drivers License Saga",
+      "people": ["Olivia Rodrigo", "Joshua Bassett", "Sabrina Carpenter"],
+      "keywords": ["love triangle", "passive aggressive", "songs as weapons", "shade"],
+      "summary": "Olivia wrote a breakup song. Sabrina released a response song. Joshua released his own song. Three songs, three perspectives, one messy love triangle played out entirely through Spotify.",
+      "drama_level": 8,
+      "category": "love triangle",
+      "vibe": "Passive aggressive Slack messages but make it pop music"
+    },
+    {
+      "id": 7,
+      "title": "Johnny Depp vs Amber Heard — The Trial of the Century",
+      "people": ["Johnny Depp", "Amber Heard"],
+      "keywords": ["defamation", "lies", "audio recordings", "public trial", "he said she said"],
+      "summary": "A defamation trial that became the most watched reality show of 2022. Secret audio recordings, accusations flying everywhere, and the entire internet picking sides.",
+      "drama_level": 10,
+      "category": "legal drama",
+      "vibe": "HR complaint that somehow went to the Supreme Court"
+    },
+    {
+      "id": 8,
+      "title": "Beyonce vs Jay-Z — Lemonade",
+      "people": ["Beyoncé", "Jay-Z"],
+      "keywords": ["cheating", "forgiveness", "public confession", "art as revenge", "power move"],
+      "summary": "Beyoncé made an entire visual album about Jay-Z allegedly cheating. Jay-Z later admitted it in his own album. They're still married. Power couple behavior.",
+      "drama_level": 9,
+      "category": "relationship drama",
+      "vibe": "Airing grievances but making $500M from it"
+    },
+    {
+      "id": 9,
+      "title": "Elon vs Everyone on Twitter/X",
+      "people": ["Elon Musk", "Twitter employees", "advertisers"],
+      "keywords": ["layoffs", "chaos", "power trip", "fired", "management", "ego"],
+      "summary": "Elon bought Twitter for $44B, fired 75% of staff on day one, slept in the office, introduced paid verification causing chaos, and renamed the entire platform X.",
+      "drama_level": 10,
+      "category": "workplace chaos",
+      "vibe": "New CEO comes in and burns everything down"
+    },
+    {
+      "id": 10,
+      "title": "Drake vs Kendrick — The Rap Battle of the Decade",
+      "people": ["Drake", "Kendrick Lamar"],
+      "keywords": ["beef", "diss tracks", "exposed", "competition", "public roasting"],
+      "summary": "Multiple diss tracks exchanged. Kendrick's 'Not Like Us' accused Drake of being a predator. Drake fired back. Kendrick won the internet. Drake went quiet.",
+      "drama_level": 10,
+      "category": "public beef",
+      "vibe": "Performance review gone nuclear"
+    }
+  ]
+}

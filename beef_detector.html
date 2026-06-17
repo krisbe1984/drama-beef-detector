@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🥩 Beef Detector</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          display: ['"Bebas Neue"', '"Playfair Display"', 'sans-serif'],
+          'serif-dramatic': ['"Playfair Display"', 'serif'],
+        }
+      }
+    }
+  }
+</script>
+<style>
+  body { margin: 0; font-family: 'Inter', sans-serif; background-color: #0a0a0f; }
+
+  @keyframes pulse-red {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+    50%       { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+  }
+  .animate-pulse-red { animation: pulse-red 1.4s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+
+  @keyframes slide-down-fade {
+    0%   { opacity: 0; transform: translateX(-50%) translateY(-100%); }
+    10%  { opacity: 1; transform: translateX(-50%) translateY(0); }
+    90%  { opacity: 1; transform: translateX(-50%) translateY(0); }
+    100% { opacity: 0; transform: translateX(-50%) translateY(-100%); }
+  }
+  .animate-banner { animation: slide-down-fade 5s ease-in-out forwards; }
+
+  @keyframes flicker {
+    0%, 100% { opacity: 1; }
+    45%       { opacity: 0.85; }
+    50%       { opacity: 1; }
+    55%       { opacity: 0.9; }
+  }
+  .animate-flicker { animation: flicker 3s ease-in-out infinite; }
+
+  @keyframes marquee {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  .animate-marquee { animation: marquee 80s linear infinite; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+// ── DATA ──────────────────────────────────────────────────────────────────
+
+const TEMPERATURE_META = {
+  lukewarm:       { label: 'Lukewarm',         emoji: '🌡️' },
+  simmering:      { label: 'Simmering',         emoji: '🔥' },
+  drake_kendrick: { label: 'Drake vs Kendrick', emoji: '💀' },
+}
+
+const beefData = [
+  {
+    id: 'beef-001',
+    parties: ['Kyle', 'Priya'],
+    originStory: `Kyle merged a PR over Priya's "request changes" review while she was at lunch. She found out via a Slack notification titled "Re: Re: Re: please revert".`,
+    temperature: 'drake_kendrick',
+    dissTrack: {
+      title: 'Not Like Us', artist: 'Kendrick Lamar',
+      youtubeUrl: 'https://www.youtube.com/watch?v=H58vbez_m4E',
+      relevance: `The defining "ultimate disrespect" anthem — fitting for a betrayal this brazen: overriding a review behind someone's back is the engineering equivalent of dropping the diss track on Independence Day.`,
+    },
+    resolution: `Mandatory pairing session + revoke Kyle's force-merge permissions for 30 days.`,
+    detectedAt: '2026-06-10T14:32:00Z',
+  },
+  {
+    id: 'beef-002',
+    parties: ['Marcus', 'Devon'],
+    originStory: `Marcus took credit for Devon's incident postmortem in the all-hands, calling it "my analysis" three separate times.`,
+    temperature: 'simmering',
+    dissTrack: {
+      title: 'The Story of Adidon', artist: 'Pusha T',
+      youtubeUrl: 'https://www.youtube.com/watch?v=LIz9hmISM58',
+      relevance: `A track built entirely on exposing the truth behind someone else's public narrative — exactly the energy Devon needs to set the record straight on whose analysis it actually was.`,
+    },
+    resolution: 'Public Slack shoutout to Devon in #engineering, authored by Marcus.',
+    detectedAt: '2026-06-14T09:15:00Z',
+  },
+  {
+    id: 'beef-003',
+    parties: ['Aisha', 'Tom'],
+    originStory: `Tom keeps scheduling 8am meetings without checking Aisha's calendar, which clearly says "no meetings before 10."`,
+    temperature: 'lukewarm',
+    dissTrack: {
+      title: 'Back to Back', artist: 'Drake',
+      youtubeUrl: 'https://www.youtube.com/watch?v=XHYG2crLab4',
+      relevance: `Famously petty rather than vicious — Drake taunted without ever raising his voice, which is exactly the energy of repeatedly, calmly declining an 8am invite.`,
+    },
+    resolution: 'Tom adds a recurring "check calendar first" reminder. Aisha forgives, reluctantly.',
+    detectedAt: '2026-06-15T17:48:00Z',
+  },
+  {
+    id: 'beef-004',
+    parties: ['Sana', 'Felix'],
+    originStory: `Felix renamed Sana's feature branch "fix-the-thing-properly-this-time" in a force-push, implying her first fix wasn't proper.`,
+    temperature: 'simmering',
+    dissTrack: {
+      title: 'No Vaseline', artist: 'Ice Cube',
+      youtubeUrl: 'https://www.youtube.com/watch?v=rSK8jTzl1Kw',
+      relevance: `A former collaborator turning on the group and torching the partnership in public — the original force-push betrayal track.`,
+    },
+    resolution: 'Branch naming convention RFC, co-authored by both, posted before EOD Friday.',
+    detectedAt: '2026-06-16T11:02:00Z',
+  },
+  {
+    id: 'beef-005',
+    parties: ['Owen', 'Bex'],
+    originStory: `Bex left a one-word review comment — "no." — on Owen's 600-line refactor PR, no further explanation given.`,
+    temperature: 'drake_kendrick',
+    dissTrack: {
+      title: 'Ether', artist: 'Nas',
+      youtubeUrl: 'https://www.youtube.com/watch?v=bGKNaF0O55w',
+      relevance: `Blunt, brutal, and over almost before it starts — the verbal equivalent of a single-word "no." with zero further explanation given.`,
+    },
+    resolution: 'Synchronous design review before any PR over 200 lines. No more drive-by "no."',
+    detectedAt: '2026-06-17T08:21:00Z',
+  },
+]
+
+const beefHistory = [
+  { id: 'hist-001', label: 'Kyle vs Priya — escalated to Drake vs Kendrick after force-merge',  timestamp: '2026-06-10T14:32:00Z' },
+  { id: 'hist-002', label: 'Marcus vs Devon — credit dispute flagged in all-hands',              timestamp: '2026-06-14T09:15:00Z' },
+  { id: 'hist-003', label: 'Aisha vs Tom — calendar conflict, lukewarm and holding',             timestamp: '2026-06-15T17:48:00Z' },
+  { id: 'hist-004', label: 'Sana vs Felix — force-push naming incident',                         timestamp: '2026-06-16T11:02:00Z' },
+  { id: 'hist-005', label: 'Owen vs Bex — "no." review comment incident',                        timestamp: '2026-06-17T08:21:00Z' },
+  { id: 'hist-006', label: 'Priya vs Kyle (resolved) — pairing session completed',               timestamp: '2026-06-11T16:00:00Z' },
+]
+
+const STATUS_META = {
+  'Heated':      { emoji: '🔴', color: 'text-red-400' },
+  'Cooling Off': { emoji: '🟠', color: 'text-orange-400' },
+  'At Peace':    { emoji: '🟢', color: 'text-emerald-400' },
+}
+
+const characterData = {
+  Kyle:   { record: '12W - 3L',  signatureMove: 'The drive-by force-merge',                            knownAllies: 'None',  status: 'Heated',      funFact: 'Has never once opened a Figma link.' },
+  Priya:  { record: '9W - 2L',   signatureMove: 'The "Re: Re: Re:" email chain escalation',            knownAllies: 'Devon', status: 'Heated',      funFact: 'Keeps a personal changelog of everyone who has ever overridden her review.' },
+  Marcus: { record: '5W - 6L',   signatureMove: 'Saying "my analysis" in front of leadership',         knownAllies: 'None',  status: 'Cooling Off', funFact: 'Has given the same all-hands talking point four times across three teams.' },
+  Devon:  { record: '7W - 1L',   signatureMove: 'The receipts-in-the-thread reply',                    knownAllies: 'Priya', status: 'Cooling Off', funFact: 'Has a personal Notion page titled "Things I Actually Did."' },
+  Aisha:  { record: '4W - 0L',   signatureMove: 'The calendar screenshot, unprompted',                 knownAllies: 'Sana',  status: 'At Peace',    funFact: 'Has blocked every Friday afternoon since 2022 and nobody knows for what.' },
+  Tom:    { record: '2W - 5L',   signatureMove: 'The "quick sync" that runs 45 minutes',               knownAllies: 'Felix', status: 'At Peace',    funFact: 'Has never once successfully found a time that works for everyone.' },
+  Sana:   { record: '8W - 4L',   signatureMove: 'The force-push with a strongly worded commit message',knownAllies: 'Aisha', status: 'Heated',      funFact: 'Writes commit messages longer than most of her PR descriptions.' },
+  Felix:  { record: '3W - 9L',   signatureMove: 'Renaming branches to make a point',                   knownAllies: 'Tom',   status: 'Cooling Off', funFact: 'Once renamed a branch four times in a single afternoon.' },
+  Owen:   { record: '6W - 6L',   signatureMove: 'The 600-line PR nobody asked for',                    knownAllies: 'None',  status: 'Heated',      funFact: 'Has a Slack status that has read "focusing" for eleven straight months.' },
+  Bex:    { record: '11W - 1L',  signatureMove: 'The one-word review comment',                         knownAllies: 'None',  status: 'Heated',      funFact: 'Has left the comment "no." on a PR more times than anyone can count.' },
+}
+
+const tickerHeadlines = [
+  'BREAKING: Slack thread reaches 47 replies, zero resolutions',
+  'Sources confirm "per my last email" was, in fact, an act of war',
+  'HR opens investigation after stapler goes missing for third time this quarter',
+  'Local dev refuses to use Oxford comma, coworkers "deeply unsettled"',
+  'Meeting that "could have been an email" now sparking interdepartmental rivalry',
+  'Kitchen microwave declares independence after fish incident',
+  'Standup runs 47 minutes over, no one notices until lunch is cold',
+  'Anonymous Slack poll reveals 9 out of 10 coworkers "fine, actually" — experts skeptical',
+  'Open floor plan blamed for 200% rise in passive-aggressive sighing',
+  'Reply-all incident leaves entire engineering org "emotionally exposed"',
+  'Office thermostat war enters its third consecutive fiscal quarter',
+  "New hire still hasn't been added to lunch group, considers this a sign",
+  'Calendar invite titled "Quick Sync" now feared throughout building',
+  'Whiteboard marker theft escalates to full department lockdown',
+  'Employee discovers coworker "circling back" on something from 2024',
+  'Parking spot dispute resolved via rock-paper-scissors, neither party satisfied',
+  'Coffee machine "out of order" sign now considered a personal attack',
+  'PTO request denied, requester seen updating LinkedIn within the hour',
+  'Performance review postponed for fourth time, manager "still gathering feedback"',
+  'All-hands ends in stunned silence after CEO says "no further questions"',
+]
+
+// ── COMPONENTS ────────────────────────────────────────────────────────────
+
+const TEMP_STYLES = {
+  lukewarm:       'bg-yellow-400/15 text-yellow-300 border-yellow-400/40',
+  simmering:      'bg-orange-500/15 text-orange-400 border-orange-500/40',
+  drake_kendrick: 'bg-red-600/15 text-red-400 border-red-500/50 animate-pulse-red',
+}
+
+function TemperatureBadge({ temperature }) {
+  const meta = TEMPERATURE_META[temperature]
+  return (
+    <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-wide ${TEMP_STYLES[temperature]}`}>
+      <span>{meta.emoji}</span>
+      <span>{meta.label}</span>
+    </span>
+  )
+}
+
+function BeefCard({ beef, onSelectCharacter }) {
+  return (
+    <article className="flex flex-col gap-4 rounded-xl border border-white/10 bg-zinc-900/70 p-5 shadow-lg shadow-black/40 transition-colors hover:border-red-500/40">
+      <div className="flex items-start justify-between gap-3">
+        <h3 className="font-display text-2xl tracking-wide text-white">
+          <button onClick={() => onSelectCharacter(beef.parties[0])} className="underline-offset-4 transition-colors hover:text-red-400 hover:underline">
+            {beef.parties[0]}
+          </button>{' '}
+          <span className="text-red-500">vs</span>{' '}
+          <button onClick={() => onSelectCharacter(beef.parties[1])} className="underline-offset-4 transition-colors hover:text-red-400 hover:underline">
+            {beef.parties[1]}
+          </button>
+        </h3>
+        <TemperatureBadge temperature={beef.temperature} />
+      </div>
+
+      <p className="text-sm leading-relaxed text-zinc-400">{beef.originStory}</p>
+
+      <div className="rounded-lg border border-white/5 bg-black/30 p-3">
+        <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Predicted Diss Track</p>
+        <a href={beef.dissTrack.youtubeUrl} target="_blank" rel="noreferrer"
+           className="mt-1 flex items-center gap-2 font-serif-dramatic text-lg italic text-zinc-200 transition-colors hover:text-red-400">
+          <span>▶️</span>
+          <span>"{beef.dissTrack.title}" — {beef.dissTrack.artist}</span>
+        </a>
+        <p className="mt-2 text-sm text-zinc-400">{beef.dissTrack.relevance}</p>
+      </div>
+
+      <div className="rounded-lg border border-white/5 bg-black/30 p-3">
+        <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Resolution Recommendation</p>
+        <p className="mt-1 text-sm text-zinc-300">{beef.resolution}</p>
+      </div>
+
+      <p className="text-xs text-zinc-600">
+        Beef first detected: {new Date(beef.detectedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}
+      </p>
+    </article>
+  )
+}
+
+function BeefHistorySidebar({ history }) {
+  return (
+    <aside className="w-full shrink-0 rounded-xl border border-white/10 bg-zinc-900/70 p-5 lg:w-72">
+      <h2 className="font-display text-xl tracking-wide text-white">Beef History Timeline</h2>
+      <ol className="mt-4 space-y-4 border-l border-white/10 pl-4">
+        {history.map((entry) => (
+          <li key={entry.id} className="relative">
+            <span className="absolute -left-[21px] top-1.5 h-2 w-2 rounded-full bg-red-500" />
+            <p className="text-xs text-zinc-500">
+              {new Date(entry.timestamp).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })}
+            </p>
+            <p className="text-sm text-zinc-300">{entry.label}</p>
+          </li>
+        ))}
+      </ol>
+    </aside>
+  )
+}
+
+function NewBeefAlert({ beef, onDismiss }) {
+  if (!beef) return null
+  return (
+    <div key={beef.id} className="animate-banner fixed left-1/2 top-4 z-50 w-[min(90vw,640px)] rounded-lg border border-red-500/60 bg-red-950/95 px-5 py-3 shadow-2xl shadow-red-900/50 backdrop-blur" onAnimationEnd={onDismiss}>
+      <div className="flex items-center gap-3">
+        <span className="text-2xl">🚨</span>
+        <div className="flex-1">
+          <p className="font-display text-lg tracking-wide text-red-300">NEW BEEF ALERT</p>
+          <p className="text-sm text-red-100/90">{beef.parties[0]} vs {beef.parties[1]} — beef detected just now.</p>
+        </div>
+        <span className="text-2xl">🚨</span>
+      </div>
+    </div>
+  )
+}
+
+function NewsTicker() {
+  const items = [...tickerHeadlines, ...tickerHeadlines]
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-40 flex items-center border-t border-red-900/50 bg-black/90 backdrop-blur">
+      <span className="font-display shrink-0 bg-red-600 px-3 py-2 text-sm tracking-widest text-white">BEEF WIRE</span>
+      <div className="relative flex-1 overflow-hidden py-2">
+        <div className="animate-marquee flex w-max gap-12 whitespace-nowrap">
+          {items.map((h, i) => <span key={i} className="text-sm text-zinc-300">{h}</span>)}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function worstTemperature() {
+  const order = ['drake_kendrick', 'simmering', 'lukewarm']
+  const present = new Set(beefData.map((b) => b.temperature))
+  return order.find((t) => present.has(t)) ?? 'lukewarm'
+}
+
+function useSlowlyTicking(initial, { minDelayMs, maxDelayMs }) {
+  const [value, setValue] = useState(initial)
+  useEffect(() => {
+    let id
+    const schedule = () => {
+      const delay = minDelayMs + Math.random() * (maxDelayMs - minDelayMs)
+      id = setTimeout(() => { setValue((v) => v + 1); schedule() }, delay)
+    }
+    schedule()
+    return () => clearTimeout(id)
+  }, [minDelayMs, maxDelayMs])
+  return value
+}
+
+function BeefOMeter() {
+  const activeBeefs     = useSlowlyTicking(beefData.length, { minDelayMs: 8000,  maxDelayMs: 18000 })
+  const suspiciousEmojis = useSlowlyTicking(14,             { minDelayMs: 3000,  maxDelayMs: 9000  })
+  const orgTemp = TEMPERATURE_META[worstTemperature()]
+  return (
+    <div className="border-b border-white/10 bg-black/50">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-6 px-6 py-3 sm:justify-between">
+        {[
+          { icon: '🥩',  label: 'Active Beefs',           value: activeBeefs },
+          { icon: orgTemp.emoji, label: 'Org Temperature', value: orgTemp.label.toUpperCase() },
+          { icon: '😬',  label: 'Suspicious Emojis Today', value: suspiciousEmojis },
+        ].map(({ icon, label, value }) => (
+          <div key={label} className="flex items-center gap-2 text-sm">
+            <span className="text-lg">{icon}</span>
+            <span className="text-zinc-500">{label}:</span>
+            <span className="font-mono font-semibold text-zinc-100">{value}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function CharacterProfileCard({ name, profile, onClose }) {
+  useEffect(() => {
+    const handleKey = (e) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', handleKey)
+    return () => window.removeEventListener('keydown', handleKey)
+  }, [onClose])
+  if (!profile) return null
+  const status = STATUS_META[profile.status]
+  const rows = [
+    ['Beef Record', profile.record],
+    ['Signature Move', profile.signatureMove],
+    ['Known Allies', profile.knownAllies],
+    ['Fun Fact', profile.funFact],
+  ]
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm" onClick={onClose}>
+      <div className="relative w-full max-w-sm rounded-2xl border-2 border-red-600/60 bg-gradient-to-b from-zinc-900 to-black p-6 shadow-2xl shadow-red-900/40" onClick={(e) => e.stopPropagation()}>
+        <button onClick={onClose} className="absolute right-4 top-4 text-zinc-500 transition-colors hover:text-white">✕</button>
+        <div className="flex flex-col items-center gap-2 text-center">
+          <div className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-red-600/60 bg-zinc-800 text-4xl">🥊</div>
+          <h2 className="font-display text-3xl tracking-wide text-white">{name}</h2>
+          <p className={`text-xs font-semibold uppercase tracking-widest ${status.color}`}>{status.emoji} {profile.status}</p>
+        </div>
+        <dl className="mt-6 space-y-3 border-t border-white/10 pt-4 text-sm">
+          {rows.map(([label, value]) => (
+            <div key={label} className="flex flex-col gap-0.5">
+              <dt className="text-xs font-semibold uppercase tracking-wide text-zinc-500">{label}</dt>
+              <dd className="text-zinc-200">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </div>
+  )
+}
+
+// ── INTRO (YouTube clip) ──────────────────────────────────────────────────
+
+const YT_VIDEO_ID  = 'H58vbez_m4E'
+const YT_START     = 65
+const YT_END       = 78
+const FADE_AT_MS   = 10000
+const HANDOFF_AT_MS = 11500
+
+function loadYT() {
+  return new Promise((resolve) => {
+    if (window.YT && window.YT.Player) { resolve(window.YT); return }
+    const prev = window.onYouTubeIframeAPIReady
+    window.onYouTubeIframeAPIReady = () => { prev?.(); resolve(window.YT) }
+    if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
+      const tag = document.createElement('script')
+      tag.src = 'https://www.youtube.com/iframe_api'
+      document.body.appendChild(tag)
+    }
+  })
+}
+
+function BeefIntro({ onEnter }) {
+  const [started, setStarted] = useState(false)
+  const [fading,  setFading]  = useState(false)
+  const playerRef    = useRef(null)
+  const timersRef    = useRef([])
+  const watcherRef   = useRef(null)
+  const apiRef       = useRef(null)
+  const playedRef    = useRef(false)
+
+  useEffect(() => {
+    apiRef.current = loadYT()
+    return () => {
+      timersRef.current.forEach(clearTimeout)
+      clearInterval(watcherRef.current)
+      playerRef.current?.destroy?.()
+    }
+  }, [])
+
+  const beginCountdown = () => {
+    if (playedRef.current) return
+    playedRef.current = true
+    timersRef.current.push(setTimeout(() => setFading(true), FADE_AT_MS))
+    timersRef.current.push(setTimeout(() => onEnter(), HANDOFF_AT_MS))
+  }
+
+  const handleEnter = async () => {
+    setStarted(true)
+    const YT = await apiRef.current
+    playerRef.current = new YT.Player('yt-player', {
+      videoId: YT_VIDEO_ID,
+      playerVars: { start: YT_START, autoplay: 1 },
+      events: {
+        onReady: (e) => e.target.playVideo(),
+        onStateChange: (e) => { if (e.data === window.YT.PlayerState.PLAYING) beginCountdown() },
+      },
+    })
+    watcherRef.current = setInterval(() => {
+      if (playerRef.current?.getCurrentTime?.() >= YT_END) {
+        playerRef.current.stopVideo()
+        clearInterval(watcherRef.current)
+      }
+    }, 500)
+  }
+
+  return (
+    <div className="flex h-screen flex-col items-center justify-center gap-8 bg-[#0a0a0f] text-white transition-opacity duration-1000 ease-in-out"
+         style={{ opacity: fading ? 0 : 1 }}>
+      <div id="yt-player" className="hidden" />
+      <h1 className="font-display text-center text-6xl tracking-widest text-white sm:text-7xl">🥩 BEEF DETECTOR</h1>
+      <p className="font-mono text-sm uppercase tracking-[0.3em] text-zinc-500">Monitoring workplace harmony since 2024</p>
+      {!started && (
+        <button onClick={handleEnter}
+                className="font-display mt-4 animate-pulse rounded bg-red-600 px-12 py-4 text-2xl tracking-[0.2em] text-white transition-colors hover:bg-red-500">
+          ENTER THE LEDGER
+        </button>
+      )}
+      {started && !fading && (
+        <p className="animate-pulse font-mono text-sm uppercase tracking-[0.3em] text-red-500">⚠ BEEF DETECTED IN YOUR ORGANIZATION</p>
+      )}
+    </div>
+  )
+}
+
+// ── DASHBOARD ────────────────────────────────────────────────────────────
+
+function BeefDashboard() {
+  const [activeAlert,       setActiveAlert]       = useState(null)
+  const [selectedCharacter, setSelectedCharacter] = useState(null)
+
+  useEffect(() => {
+    const t = setTimeout(() => setActiveAlert(beefData[beefData.length - 1]), 2500)
+    return () => clearTimeout(t)
+  }, [])
+
+  return (
+    <div className="min-h-screen bg-[#0a0a0f] text-zinc-100">
+      <NewBeefAlert beef={activeAlert} onDismiss={() => setActiveAlert(null)} />
+      <CharacterProfileCard
+        name={selectedCharacter}
+        profile={selectedCharacter ? characterData[selectedCharacter] : null}
+        onClose={() => setSelectedCharacter(null)}
+      />
+
+      <header className="border-b border-white/10 bg-black/40 px-6 py-8 text-center">
+        <h1 className="font-display animate-flicker text-5xl tracking-widest text-red-500 sm:text-6xl">BEEF DETECTOR 🥩</h1>
+        <p className="mt-2 font-serif-dramatic italic text-zinc-400">Monitoring workplace harmony since 2024</p>
+      </header>
+
+      <BeefOMeter />
+
+      <main className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-8 pb-16 lg:flex-row">
+        <section className="flex-1">
+          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            {beefData.map((beef) => (
+              <BeefCard key={beef.id} beef={beef} onSelectCharacter={setSelectedCharacter} />
+            ))}
+          </div>
+        </section>
+        <BeefHistorySidebar history={beefHistory} />
+      </main>
+
+      <NewsTicker />
+    </div>
+  )
+}
+
+// ── APP ───────────────────────────────────────────────────────────────────
+
+function App() {
+  const [showDashboard, setShowDashboard] = useState(false)
+  return showDashboard
+    ? <BeefDashboard />
+    : <BeefIntro onEnter={() => setShowDashboard(true)} />
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />)
+</script>
+</body>
+</html>
